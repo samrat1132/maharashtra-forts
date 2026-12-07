@@ -1,0 +1,21 @@
+import type { Bounds, Fort, FortSummary } from './types';
+
+const BASE = import.meta.env.VITE_API_URL;
+
+export async function getFortsInBounds(b: Bounds, signal?: AbortSignal): Promise<FortSummary[]> {
+  const query = new URLSearchParams({
+    minLat: String(b.minLat),
+    minLng: String(b.minLng),
+    maxLat: String(b.maxLat),
+    maxLng: String(b.maxLng),
+  });
+  const res = await fetch(`${BASE}/api/forts?${query}`, { signal });
+  if (!res.ok) throw new Error(`Failed to load forts (${res.status})`);
+  return res.json();
+}
+
+export async function getFort(id: number): Promise<Fort> {
+  const res = await fetch(`${BASE}/api/forts/${id}`);
+  if (!res.ok) throw new Error(`Failed to load fort (${res.status})`);
+  return res.json();
+}
