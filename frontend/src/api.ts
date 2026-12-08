@@ -19,3 +19,9 @@ export async function getFort(id: number): Promise<Fort> {
   if (!res.ok) throw new Error(`Failed to load fort (${res.status})`);
   return res.json();
 }
+
+export async function searchForts(q: string, signal?: AbortSignal): Promise<FortSummary[]> {
+  const res = await fetch(`${BASE}/api/forts/search?q=${encodeURIComponent(q)}`, { signal });
+  if (!res.ok) throw new Error(`Search failed (${res.status})`);
+  return res.json();
+}

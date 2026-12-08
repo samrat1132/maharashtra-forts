@@ -34,14 +34,23 @@ function ViewportWatcher({ onChange }: { onChange: (b: Bounds) => void }) {
   return null;
 }
 
+function FlyToController({ target }: { target: { lat: number; lng: number } | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (target) map.flyTo([target.lat, target.lng], 12, { duration: 1.2 });
+  }, [map, target]);
+  return null;
+}
+
 interface Props {
   forts: FortSummary[];
+  flyTo: { lat: number; lng: number } | null;
   onBoundsChange: (b: Bounds) => void;
   onSelect: (id: number) => void;
 }
 
-export default function FortMap({ forts, onBoundsChange, onSelect }: Props) {
-  return (
+export default function FortMap({ forts, flyTo, onBoundsChange, onSelect }: Props) {
+    return (
     <MapContainer
       center={[19.0, 76.0]}
       zoom={7}
@@ -55,6 +64,7 @@ export default function FortMap({ forts, onBoundsChange, onSelect }: Props) {
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <ViewportWatcher onChange={onBoundsChange} />
+      <FlyToController target={flyTo} />
       <MarkerClusterGroup chunkedLoading>
         {forts.map((f) => (
           <Marker

@@ -43,4 +43,30 @@ public class FortsController(IDbConnection db) : ControllerBase
 
         return fort is null ? NotFound() : Ok(fort);
     }
+
+    // GET /api/forts/search?q=raig
+    [HttpGet("search")]
+    public async Task<ActionResult<IEnumerable<FortSummary>>> Search([FromQuery] string? q)
+    {
+        if (string.IsNullOrWhiteSpace(q) || q.Trim().Length < 2)
+            return Ok(Array.Empty<FortSummary>());
+
+        // Escape LIKE wildcards so a search for "%" or "_" isn't treated as a pattern
+        var term = q.Trim()
+            .Replace("[", "[[]")
+            .Replace("%", "[%]")
+            .Replace("_", "[_]");
+
+        const string sql = """
+        SELECT TOP 10 Id, Name, FortType, Latitude, Longitude
+        FROM Forts
+        WHERE Name LIKE @Contains OR District LIKE @Contains
+        ORDER BY CASE WHEN Name LIKE @Prefix THEN 0 ELSE 1 END, Name
+        """;
+
+        var results = await db.QueryAsync<FortSummary>(
+            sql, new { Contains = $"%{term}%", Prefix = $"{term}%" });
+
+        return Ok(results);
+    }
 }

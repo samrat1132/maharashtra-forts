@@ -3,13 +3,14 @@ import FortMap from './FortMap';
 import { getFort, getFortsInBounds } from './api';
 import type { Bounds, Fort, FortSummary } from './types';
 import './App.css';
+import SearchBar from './SearchBar';
 
 export default function App() {
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [forts, setForts] = useState<FortSummary[]>([]);
   const [selected, setSelected] = useState<Fort | null>(null);
   const [error, setError] = useState<string | null>(null);
-
+  const [flyTo, setFlyTo] = useState<{ lat: number; lng: number } | null>(null);
   // Load forts for the visible area, waiting 300ms after the map stops moving
   useEffect(() => {
     if (!bounds) return;
@@ -37,11 +38,15 @@ export default function App() {
       setError((e as Error).message);
     }
   }
+  function handleSearchPick(fort: FortSummary) {
+  setFlyTo({ lat: fort.latitude, lng: fort.longitude });
+  handleSelect(fort.id);
+}
 
   return (
     <div className="app">
-      <FortMap forts={forts} onBoundsChange={setBounds} onSelect={handleSelect} />
-
+<FortMap forts={forts} flyTo={flyTo} onBoundsChange={setBounds} onSelect={handleSelect} />
+<SearchBar onPick={handleSearchPick} />
       {error && <div className="error">{error}</div>}
 
       {selected && (
