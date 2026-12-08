@@ -8,10 +8,14 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import type { Bounds, FortSummary } from './types';
 
 // Vite breaks Leaflet's default icon paths, so set them explicitly
-L.Icon.Default.mergeOptions({
+const fortIcon = L.icon({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
   shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
 });
 
 function readBounds(map: L.Map): Bounds {
