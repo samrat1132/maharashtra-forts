@@ -21,3 +21,8 @@ export interface Bounds {
   maxLat: number;
   maxLng: number;
 }
+
+export interface Filters {
+  types: string[];
+  difficulties: string[];
+}

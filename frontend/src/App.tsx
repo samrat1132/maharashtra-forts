@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import FortMap from './FortMap';
 import { getFort, getFortsInBounds } from './api';
-import type { Bounds, Fort, FortSummary } from './types';
+import type { Bounds,Filters, Fort, FortSummary } from './types';
 import './App.css';
 import SearchBar from './SearchBar';
+import FilterBar from './FilterBar';
 
 export default function App() {
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [forts, setForts] = useState<FortSummary[]>([]);
+  const [filters, setFilters] = useState<Filters>({ types: [], difficulties: [] });
   const [selected, setSelected] = useState<Fort | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [flyTo, setFlyTo] = useState<{ lat: number; lng: number } | null>(null);
@@ -16,7 +18,7 @@ export default function App() {
     if (!bounds) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      getFortsInBounds(bounds, controller.signal)
+      getFortsInBounds(bounds,filters, controller.signal)
         .then((data) => {
           setForts(data);
           setError(null);
@@ -29,7 +31,7 @@ export default function App() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [bounds]);
+  }, [bounds,filters]);
 
   async function handleSelect(id: number) {
     try {
@@ -47,6 +49,7 @@ export default function App() {
     <div className="app">
 <FortMap forts={forts} flyTo={flyTo} onBoundsChange={setBounds} onSelect={handleSelect} />
 <SearchBar onPick={handleSearchPick} />
+<FilterBar filters={filters} onChange={setFilters} />
       {error && <div className="error">{error}</div>}
 
       {selected && (

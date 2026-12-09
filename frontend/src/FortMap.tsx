@@ -2,22 +2,24 @@ import { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import { TYPE_COLORS } from './fortTypes';
 import type { Bounds, FortSummary } from './types';
 
 // Vite breaks Leaflet's default icon paths, so set them explicitly
-const fortIcon = L.icon({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  tooltipAnchor: [16, -28],
-  shadowSize: [41, 41],
-});
 
+const iconCache: Record<string, L.DivIcon> = {};
+function iconFor(type: string) {
+  if (!iconCache[type]) {
+    const color = TYPE_COLORS[type] ?? '#6a1b9a';
+    iconCache[type] = L.divIcon({
+      className: 'fort-pin',
+      html: `<span style="background:${color}"></span>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+    });
+  }
+  return iconCache[type];
+}
 function readBounds(map: L.Map): Bounds {
   const b = map.getBounds();
   return {
@@ -73,6 +75,7 @@ export default function FortMap({ forts, flyTo, onBoundsChange, onSelect }: Prop
         {forts.map((f) => (
           <Marker
             key={f.id}
+            icon={iconFor(f.fortType)}
             position={[f.latitude, f.longitude]}
             eventHandlers={{ click: () => onSelect(f.id) }}
           >
